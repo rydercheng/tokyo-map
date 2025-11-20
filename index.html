@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>東京住宿地點選擇 - 從成田機場出發</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e293b;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .map-svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .legend h3 {
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .legend-square {
+            width: 16px;
+            height: 16px;
+            border-radius: 0;
+        }
+
+        .legend-text {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .legend-note {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 10px;
+        }
+
+        .info-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .location-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .location-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .location-card.active {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 4px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .card-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            flex: 1;
+        }
+
+        .card-title h3 {
+            color: #1e293b;
+            font-size: 1.125rem;
+            margin-bottom: 5px;
+        }
+
+        .card-title p {
+            color: #64748b;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .card-address {
+            display: flex;
+            align-items: start;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .card-address span {
+            font-size: 0.75rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .card-features {
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+        }
+
+        .card-features h4 {
+            font-size: 0.75rem;
+            color: #374151;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .features-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .feature-tag {
+            padding: 4px 10px;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .card-transport {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .card-transport h4 {
+            font-size: 0.75rem;
+            color: #78350f;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .transport-info {
+            display: grid;
+            gap: 8px;
+        }
+
+        .transport-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transport-label {
+            font-size: 0.75rem;
+            color: #92400e;
+            font-weight: 500;
+            min-width: 50px;
+        }
+
+        .transport-value {
+            font-size: 0.75rem;
+            color: #451a03;
+            font-weight: 600;
+        }
+
+        .transport-route {
+            font-size: 0.75rem;
+            color: #78350f;
+            line-height: 1.4;
+        }
+
+        .recommendations {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .recommendations h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ranking-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            border: 2px solid #fdba74;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .ranking-box h3 {
+            color: #78350f;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ranking-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .medal {
+            font-size: 1.5rem;
+        }
+
+        .ranking-content {
+            flex: 1;
+        }
+
+        .ranking-content strong {
+            font-size: 1rem;
+        }
+
+        .ranking-content span {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-left: 8px;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .recommendation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .recommendation-card {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid;
+        }
+
+        .recommendation-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-card p {
+            font-size: 0.875rem;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .recommendation-card strong {
+            color: inherit;
+        }
+
+        .highlight-card {
+            border: 3px solid #60a5fa;
+            background: #eff6ff;
+        }
+
+        /* 懸停效果 */
+        .hoverable:hover {
+            cursor: pointer;
+            filter: brightness(1.1);
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗾 東京23區地圖</h1>
+            <p>您的三個候選地點位置標示 - 從成田機場出發</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- 地圖區域 -->
+            <div class="map-container">
+                <svg id="tokyoMap" class="map-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 東京灣 -->
+                    <path d="M 75 65 Q 85 70, 90 80 L 90 100 L 60 100 L 60 75 Q 65 68, 75 65 Z" 
+                          fill="#b3d9ff" opacity="0.3"/>
+                    <text x="78" y="85" font-size="3" fill="#0369a1" font-weight="bold">東京灣</text>
+
+                    <!-- 成田機場 -->
+                    <g id="airport">
+                        <!-- 機場標記 -->
+                        <rect x="93" y="23" width="4" height="4" fill="#f59e0b" stroke="white" stroke-width="0.5"/>
+                        <text x="95" y="30" font-size="2.5" fill="#f59e0b" text-anchor="middle" font-weight="bold">成田機場</text>
+                        
+                        <!-- 到各地點的路線 -->
+                        <line x1="95" y1="25" x2="48" y2="58" stroke="#ef4444" stroke-width="0.4" stroke-dasharray="2,2" opacity="0.3"/>
+                        <line x1="95" y1="25" x2="72" y2="35" stroke="#3b82f6" stroke-width="0.4" stroke-dasharray="2,2" opacity="0.3"/>
+                        <line x1="95" y1="25" x2="42" y2="42" stroke="#10b981" stroke-width="0.4" stroke-dasharray="2,2" opacity="0.3"/>
+                    </g>
+
+                    <!-- 山手線 -->
+                    <circle cx="55" cy="48" r="25" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="2,2" opacity="0.5"/>
+                    <text x="80" y="50" font-size="2.5" fill="#64748b">山手線</text>
+
+                    <!-- 東京23區標示 -->
+                    <text x="55" y="48" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">千代田區</text>
+                    <text x="68" y="55" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">中央區</text>
+                    <text x="48" y="62" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">港區</text>
+                    <text x="38" y="42" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">新宿區</text>
+                    <text x="55" y="35" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">文京區</text>
+                    <text x="68" y="38" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">台東區</text>
+                    <text x="78" y="42" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">墨田區</text>
+                    <text x="82" y="58" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">江東區</text>
+                    <text x="52" y="72" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">品川區</text>
+                    <text x="42" y="68" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">目黑區</text>
+                    <text x="38" y="55" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">渋谷區</text>
+                    <text x="28" y="45" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">中野區</text>
+                    <text x="22" y="52" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">杉並區</text>
+                    <text x="45" y="32" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">豊島區</text>
+                    <text x="52" y="22" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">北區</text>
+                    <text x="65" y="28" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">荒川區</text>
+                    <text x="38" y="25" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">板橋區</text>
+                    <text x="25" y="32" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">練馬區</text>
+                    <text x="28" y="68" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">世田谷區</text>
+                    <text x="45" y="82" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">大田區</text>
+                    <text x="85" y="48" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">江戸川區</text>
+                    <text x="78" y="32" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">葛飾區</text>
+                    <text x="62" y="48" font-size="2.2" fill="#475569" text-anchor="middle" opacity="0.4" font-weight="500">足立區</text>
+
+                    <!-- 地點1: 白金 -->
+                    <g id="location1" class="hoverable" data-location="1">
+                        <circle cx="48" cy="58" r="2.5" fill="#ef4444" stroke="white" stroke-width="0.5"/>
+                        <text x="48" y="58.7" font-size="2" fill="white" text-anchor="middle" font-weight="bold">1</text>
+                        <text x="48" y="54.5" font-size="2.5" fill="#ef4444" text-anchor="middle" font-weight="bold">白金</text>
+                    </g>
+
+                    <!-- 地點2: 淺草 -->
+                    <g id="location2" class="hoverable" data-location="2">
+                        <circle cx="72" cy="35" r="2.5" fill="#3b82f6" stroke="white" stroke-width="0.5"/>
+                        <text x="72" y="35.7" font-size="2" fill="white" text-anchor="middle" font-weight="bold">2</text>
+                        <text x="72" y="31.5" font-size="2.5" fill="#3b82f6" text-anchor="middle" font-weight="bold">淺草</text>
+                    </g>
+
+                    <!-- 地點3: 大久保 -->
+                    <g id="location3" class="hoverable" data-location="3">
+                        <circle cx="42" cy="42" r="2.5" fill="#10b981" stroke="white" stroke-width="0.5"/>
+                        <text x="42" y="42.7" font-size="2" fill="white" text-anchor="middle" font-weight="bold">3</text>
+                        <text x="42" y="38.5" font-size="2.5" fill="#10b981" text-anchor="middle" font-weight="bold">大久保</text>
+                    </g>
+                </svg>
+
+                <!-- 圖例 -->
+                <div class="legend">
+                    <h3>圖例說明</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-color legend-square" style="background-color: #f59e0b;"></div>
+                            <span class="legend-text"><strong>✈️ 成田機場</strong></span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ef4444;"></div>
+                            <span class="legend-text">1. 港區</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #3b82f6;"></div>
+                            <span class="legend-text">2. 台東區</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #10b981;"></div>
+                            <span class="legend-text">3. 新宿區</span>
+                        </div>
+                    </div>
+                    <p class="legend-note">💡 虛線表示從成田機場到各地點的交通路線</p>
+                </div>
+            </div>
+
+            <!-- 地點資訊卡片 -->
+            <div class="info-cards">
+                <!-- 卡片1: 白金 -->
+                <div class="location-card" id="card1" style="border-left-color: #ef4444;" data-location="1">
+                    <div class="card-header">
+                        <div class="card-number" style="background-color: #ef4444;">1</div>
+                        <div class="card-title">
+                            <h3>白金（Shirokane）</h3>
+                            <p>港區 Minato</p>
+                        </div>
+                    </div>
+                    <div class="card-address">
+                        <span>📍</span>
+                        <span>〒108-0072 Tokyo, Minato City, Shirokane, 1-chōme−15</span>
+                    </div>
+                    <div class="card-features">
+                        <h4>ℹ️ 特色</h4>
+                        <div class="features-list">
+                            <span class="feature-tag">高級住宅區</span>
+                            <span class="feature-tag">靠近六本木、麻布</span>
+                            <span class="feature-tag">安靜優雅</span>
+                            <span class="feature-tag">交通便利</span>
+                        </div>
+                    </div>
+                    <div class="card-transport">
+                        <h4>✈️ 從成田機場</h4>
+                        <div class="transport-info">
+                            <div class="transport-row">
+                                <span class="transport-label">⏱️ 時間：</span>
+                                <span class="transport-value">90-100分鐘</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">💴 費用：</span>
+                                <span class="transport-value">¥3,500左右</span>
+                            </div>
+                            <div class="transport-row" style="align-items: start;">
+                                <span class="transport-label">🚇 路線：</span>
+                                <span class="transport-route">Skyliner→日暮里→山手線→目黑→南北線/三田線→白金</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">🔄 轉乘：</span>
+                                <span class="transport-value">2次</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片2: 淺草 -->
+                <div class="location-card" id="card2" style="border-left-color: #3b82f6;" data-location="2">
+                    <div class="card-header">
+                        <div class="card-number" style="background-color: #3b82f6;">2</div>
+                        <div class="card-title">
+                            <h3>淺草（Asakusa）</h3>
+                            <p>台東區 Taito</p>
+                        </div>
+                    </div>
+                    <div class="card-address">
+                        <span>📍</span>
+                        <span>3 Chome-40-9 Asakusa, Taito City</span>
+                    </div>
+                    <div class="card-features">
+                        <h4>ℹ️ 特色</h4>
+                        <div class="features-list">
+                            <span class="feature-tag">傳統觀光區</span>
+                            <span class="feature-tag">淺草寺周邊</span>
+                            <span class="feature-tag">下町風情</span>
+                            <span class="feature-tag">遊客眾多</span>
+                        </div>
+                    </div>
+                    <div class="card-transport">
+                        <h4>✈️ 從成田機場</h4>
+                        <div class="transport-info">
+                            <div class="transport-row">
+                                <span class="transport-label">⏱️ 時間：</span>
+                                <span class="transport-value">70-80分鐘</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">💴 費用：</span>
+                                <span class="transport-value">¥3,000左右</span>
+                            </div>
+                            <div class="transport-row" style="align-items: start;">
+                                <span class="transport-label">🚇 路線：</span>
+                                <span class="transport-route">Skyliner→日暮里→銀座線→淺草（最便捷！）</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">🔄 轉乘：</span>
+                                <span class="transport-value">1次</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片3: 大久保 -->
+                <div class="location-card" id="card3" style="border-left-color: #10b981;" data-location="3">
+                    <div class="card-header">
+                        <div class="card-number" style="background-color: #10b981;">3</div>
+                        <div class="card-title">
+                            <h3>大久保（Okubo）</h3>
+                            <p>新宿區 Shinjuku</p>
+                        </div>
+                    </div>
+                    <div class="card-address">
+                        <span>📍</span>
+                        <span>169-0072 東京都新宿區大久保２丁目-１９-4</span>
+                    </div>
+                    <div class="card-features">
+                        <h4>ℹ️ 特色</h4>
+                        <div class="features-list">
+                            <span class="feature-tag">韓國街</span>
+                            <span class="feature-tag">多元文化</span>
+                            <span class="feature-tag">新宿鄰近</span>
+                            <span class="feature-tag">生活機能佳</span>
+                        </div>
+                    </div>
+                    <div class="card-transport">
+                        <h4>✈️ 從成田機場</h4>
+                        <div class="transport-info">
+                            <div class="transport-row">
+                                <span class="transport-label">⏱️ 時間：</span>
+                                <span class="transport-value">90-100分鐘</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">💴 費用：</span>
+                                <span class="transport-value">¥3,250左右</span>
+                            </div>
+                            <div class="transport-row" style="align-items: start;">
+                                <span class="transport-label">🚇 路線：</span>
+                                <span class="transport-route">N'EX成田特快→新宿→步行/JR山手線→大久保</span>
+                            </div>
+                            <div class="transport-row">
+                                <span class="transport-label">🔄 轉乘：</span>
+                                <span class="transport-value">1次</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 選擇建議 -->
+        <div class="recommendations">
+            <h2>🏠 從成田機場出發 - 選擇建議</h2>
+            
+            <!-- 交通便利性排名 -->
+            <div class="ranking-box">
+                <h3>✈️ 從成田機場交通便利性排名</h3>
+                <div class="ranking-item">
+                    <span class="medal">🥇</span>
+                    <div class="ranking-content">
+                        <strong style="color: #3b82f6;">淺草</strong>
+                        <span>- 只需轉乘1次，70-80分鐘，最便捷！</span>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <span class="medal">🥈</span>
+                    <div class="ranking-content">
+                        <strong style="color: #10b981;">大久保</strong>
+                        <span>- N'EX直達新宿，轉乘1次，90-100分鐘</span>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <span class="medal">🥉</span>
+                    <div class="ranking-content">
+                        <strong style="color: #ef4444;">白金</strong>
+                        <span>- 需轉乘2次，90-100分鐘</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommendation-grid">
+                <div class="recommendation-card" style="border-color: #ef4444;">
+                    <h3 style="color: #ef4444;">
+                        <span class="card-number" style="background-color: #ef4444; width: 24px; height: 24px; font-size: 0.875rem;">1</span>
+                        白金 - 追求品質生活
+                    </h3>
+                    <p>
+                        高級住宅區，環境優雅安靜。<strong style="color: #ef4444;">但從機場轉乘2次較不便</strong>，適合不常往返機場、預算充足的長期居住者。
+                    </p>
+                </div>
+
+                <div class="recommendation-card highlight-card" style="border-color: #3b82f6;">
+                    <h3 style="color: #3b82f6;">
+                        <span class="card-number" style="background-color: #3b82f6; width: 24px; height: 24px; font-size: 0.875rem;">2</span>
+                        淺草 - 🌟 機場交通首選
+                    </h3>
+                    <p>
+                        <strong style="color: #3b82f6;">從成田機場最方便！</strong>Skyliner到日暮里轉銀座線直達，只需70-80分鐘。適合短期旅遊或需要常往返機場者。
+                    </p>
+                </div>
+
+                <div class="recommendation-card" style="border-color: #10b981;">
+                    <h3 style="color: #10b981;">
+                        <span class="card-number" style="background-color: #10b981; width: 24px; height: 24px; font-size: 0.875rem;">3</span>
+                        大久保 - 平衡選擇
+                    </h3>
+                    <p>
+                        N'EX成田特快直達新宿，交通算便利。<strong style="color: #10b981;">生活機能完善且價格親民</strong>，適合預算有限但想兼顧便利性者。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 互動功能
+        const cards = document.querySelectorAll('.location-card');
+        const svgLocations = document.querySelectorAll('.hoverable');
+        
+        // 懸停效果
+        function highlightLocation(locationId) {
+            // 重置所有卡片
+            cards.forEach(card => {
+                card.classList.remove('active');
+                const loc = card.dataset.location;
+                const colors = {'1': '#ef4444', '2': '#3b82f6', '3': '#10b981'};
+                card.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.08)';
+            });
+            
+            // 高亮選中的卡片
+            const activeCard = document.getElementById(`card${locationId}`);
+            if (activeCard) {
+                activeCard.classList.add('active');
+                const colors = {'1': '#ef4444', '2': '#3b82f6', '3': '#10b981'};
+                activeCard.style.boxShadow = `0 0 0 4px ${colors[locationId]}`;
+            }
+        }
+        
+        function resetHighlight() {
+            cards.forEach(card => {
+                card.classList.remove('active');
+                card.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.08)';
+            });
+        }
+        
+        // 卡片懸停
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                highlightLocation(card.dataset.location);
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                resetHighlight();
+            });
+        });
+        
+        // SVG 地點懸停
+        svgLocations.forEach(location => {
+            location.addEventListener('mouseenter', () => {
+                highlightLocation(location.dataset.location);
+            });
+            
+            location.addEventListener('mouseleave', () => {
+                resetHighlight();
+            });
+        });
+    </script>
+</body>
+</html>
